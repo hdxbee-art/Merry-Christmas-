@@ -20,25 +20,10 @@
       display: block;
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
     }
-    #audioBtn {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 20;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(15, 23, 42, 0.85);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
   <audio id="bgm" src="Backsound-Merry-Christmass.mp3" loop preload="auto"></audio>
-  <button id="audioBtn" type="button">Musik: Off (Ketuk)</button>
   <canvas id="scene" width="720" height="1280"></canvas>
 
   <script>
@@ -228,44 +213,23 @@
 
     requestAnimationFrame(frame);
 
-    // Kontrol pemutar musik
+    // Putar musik otomatis saat layar disentuh / diklik (tanpa tombol)
     const bgm = document.getElementById("bgm");
-    const audioBtn = document.getElementById("audioBtn");
-    let musicOn = false;
-    let userPaused = false;
+    let started = false;
 
-    async function startMusic() {
+    async function playOnFirstTouch() {
+      if (started) return;
       try {
         await bgm.play();
-        musicOn = true;
-        userPaused = false;
-        audioBtn.textContent = "Musik: On";
+        started = true;
       } catch (err) {
-        audioBtn.textContent = "Ketuk Musik";
+        // Jika belum berhasil, biarkan interaksi berikutnya mencoba lagi
       }
     }
 
-    function pauseMusic() {
-      bgm.pause();
-      musicOn = false;
-      userPaused = true;
-      audioBtn.textContent = "Musik: Off";
-    }
-
-    audioBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (musicOn) {
-        pauseMusic();
-      } else {
-        startMusic();
-      }
-    });
-
-    document.addEventListener("pointerdown", () => {
-      if (!musicOn && !userPaused) {
-        startMusic();
-      }
-    }, { once: true });
+    window.addEventListener("pointerdown", playOnFirstTouch, { passive: true });
+    window.addEventListener("touchstart", playOnFirstTouch, { passive: true });
+    window.addEventListener("click", playOnFirstTouch, { passive: true });
   </script>
 </body>
 </html>
