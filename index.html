@@ -20,16 +20,32 @@
       display: block;
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
     }
+    #audioBtn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
+  <audio id="bgm" src="Backsound-Merry-Christmass.mp3" loop preload="auto"></audio>
+  <button id="audioBtn" type="button">Musik: Off (Ketuk)</button>
   <canvas id="scene" width="720" height="1280"></canvas>
 
   <script>
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
-    const W = 720;
-    const H = 1280;
+    const W = canvas.width;
+    const H = canvas.height;
 
     function seededRandom(seed) {
       let s = seed % 2147483647;
@@ -140,7 +156,7 @@
 
     function frame(now) {
       const t = (now - startTime) / 1000;
-      const n = t * 30; // setara ~30 fps seperti root.after(30) di video
+      const n = t * 30;
 
       ctx.fillStyle = "rgb(3, 8, 26)";
       ctx.fillRect(0, 0, W, H);
@@ -174,7 +190,7 @@
         }
       }
 
-      // Bintang dan 4 kado muncul setelah n > 150 (atau langsung setelah 1.5 detik)
+      // Bintang dan 4 kado muncul setelah n > 150
       if (shown > 150) {
         star(360, 285, 55, Math.sin(n / 15) * 0.25);
 
@@ -211,6 +227,45 @@
     }
 
     requestAnimationFrame(frame);
+
+    // Kontrol pemutar musik
+    const bgm = document.getElementById("bgm");
+    const audioBtn = document.getElementById("audioBtn");
+    let musicOn = false;
+    let userPaused = false;
+
+    async function startMusic() {
+      try {
+        await bgm.play();
+        musicOn = true;
+        userPaused = false;
+        audioBtn.textContent = "Musik: On";
+      } catch (err) {
+        audioBtn.textContent = "Ketuk Musik";
+      }
+    }
+
+    function pauseMusic() {
+      bgm.pause();
+      musicOn = false;
+      userPaused = true;
+      audioBtn.textContent = "Musik: Off";
+    }
+
+    audioBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (musicOn) {
+        pauseMusic();
+      } else {
+        startMusic();
+      }
+    });
+
+    document.addEventListener("pointerdown", () => {
+      if (!musicOn && !userPaused) {
+        startMusic();
+      }
+    }, { once: true });
   </script>
 </body>
 </html>
